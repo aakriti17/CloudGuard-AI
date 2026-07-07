@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">
+                🖥️ EC2 Security Dashboard
+            </h2>
+
+            <p class="text-muted">
+                Amazon EC2 Security Posture Assessment
+            </p>
+
+        </div>
+
+        <a href="/scan" class="btn btn-primary">
+            🔄 Run Scan
+        </a>
+
+    </div>
+
+    <!-- Summary Cards -->
+
+    <div class="row mb-4">
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm text-center">
+
+                <div class="card-body">
+
+                    <h6>Total Instances</h6>
+
+                    <h2 class="text-primary">
+                        {{ total_instances }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm text-center">
+
+                <div class="card-body">
+
+                    <h6>Running</h6>
+
+                    <h2 class="text-success">
+                        {{ running_instances }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm text-center">
+
+                <div class="card-body">
+
+                    <h6>Stopped</h6>
+
+                    <h2 class="text-danger">
+                        {{ stopped_instances }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm text-center">
+
+                <div class="card-body">
+
+                    <h6>Public Instances</h6>
+
+                    <h2 class="text-warning">
+                        {{ public_instances }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- EC2 Table -->
+
+    <div class="card shadow">
+
+        <div class="card-header bg-dark text-white">
+
+            <h5 class="mb-0">
+                EC2 Security Analysis
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            {% if instances %}
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>Name</th>
+                            <th>State</th>
+                            <th>Type</th>
+                            <th>Public IP</th>
+                            <th>SSH</th>
+                            <th>RDP</th>
+                            <th>Risk Score</th>
+                            <th>Severity</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    {% for instance in instances %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong>{{ instance.name }}</strong>
+
+                            <br>
+
+                            <small class="text-muted">
+
+                                {{ instance.instance_id }}
+
+                            </small>
+
+                        </td>
+
+                        <td>
+
+                            {% if instance.state == "running" %}
+
+                            <span class="badge bg-success">
+
+                                Running
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge bg-secondary">
+
+                                {{ instance.state }}
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {{ instance.instance_type }}
+
+                        </td>
+
+                        <td>
+
+                            {% if instance.public_ip == "N/A" %}
+
+                            <span class="badge bg-success">
+
+                                Private
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge bg-warning text-dark">
+
+                                {{ instance.public_ip }}
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if instance.ssh_open %}
+
+                            <span class="badge bg-danger">
+
+                                Open
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge bg-success">
+
+                                Closed
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if instance.rdp_open %}
+
+                            <span class="badge bg-danger">
+
+                                Open
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge bg-success">
+
+                                Closed
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if instance.score >= 80 %}
+
+                            <span class="badge bg-success">
+
+                                {{ instance.score }}/100
+
+                            </span>
+
+                            {% elif instance.score >= 50 %}
+
+                            <span class="badge bg-warning text-dark">
+
+                                {{ instance.score }}/100
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge bg-danger">
+
+                                {{ instance.score }}/100
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if instance.severity == "LOW" %}
+
+                            <span class="badge bg-success">
+
+                                LOW
+
+                            </span>
+
+                            {% elif instance.severity == "MEDIUM" %}
+
+                            <span class="badge bg-warning text-dark">
+
+                                MEDIUM
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge bg-danger">
+
+                                HIGH
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% if instance.recommendations %}
+
+                    <tr>
+
+                        <td colspan="8">
+
+                            <strong>Recommendations</strong>
+
+                            <ul class="mb-0">
+
+                                {% for recommendation in instance.recommendations %}
+
+                                <li>
+
+                                    {{ recommendation }}
+
+                                </li>
+
+                                {% endfor %}
+
+                            </ul>
+
+                        </td>
+
+                    </tr>
+
+                    {% endif %}
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="alert alert-info">
+
+                No EC2 instances found.
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

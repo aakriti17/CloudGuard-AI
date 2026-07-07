@@ -1,0 +1,414 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">
+                🔐 CloudGuard AI Dashboard
+            </h2>
+
+            <p class="text-muted">
+                AWS Cloud Security Posture Management Dashboard
+            </p>
+
+        </div>
+
+        <div>
+
+            <a href="/scan" class="btn btn-primary me-2">
+                🔄 Run Scan
+            </a>
+
+            <a href="/download/pdf" class="btn btn-danger me-2">
+                📄 PDF
+            </a>
+
+            <a href="/download/json" class="btn btn-success">
+                📂 JSON
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- Cloud Overview -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body text-center">
+
+                    <h1>☁️</h1>
+
+                    <h5>S3 Buckets</h5>
+
+                    <h2 class="text-primary">
+
+                        {{ total_buckets }}
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body text-center">
+
+                    <h1>🖥️</h1>
+
+                    <h5>EC2 Instances</h5>
+
+                    <h2 class="text-success">
+
+                        {{ total_instances }}
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body text-center">
+
+                    <h1>👤</h1>
+
+                    <h5>IAM Users</h5>
+
+                    <h2 class="text-info">
+
+                        {{ total_users }}
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body text-center">
+
+                    <h1>🛡️</h1>
+
+                    <h5>Security Score</h5>
+
+                    <h2 class="text-warning">
+
+                        {{ overall_score }}/100
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Security Chart -->
+
+    <div class="card shadow mb-4">
+
+        <div class="card-header bg-dark text-white">
+
+            <h5 class="mb-0">
+
+                📊 Security Overview
+
+            </h5>
+
+        </div>
+
+        <div class="card-body text-center">
+
+            <div style="width:280px; margin:auto;">
+
+                <canvas id="securityChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Bucket Report -->
+
+    <div class="card shadow">
+
+        <div class="card-header bg-primary text-white">
+
+            <h5 class="mb-0">
+
+                ☁️ S3 Bucket Security Report
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover table-bordered align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>Bucket</th>
+                            <th>Encryption</th>
+                            <th>Public Access</th>
+                            <th>Versioning</th>
+                            <th>Logging</th>
+                            <th>Risk</th>
+                            <th>Severity</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    {% for bucket in buckets %}
+
+                        <tr>
+
+                            <td>
+
+                                <strong>{{ bucket.name }}</strong>
+
+                            </td>
+
+                            <td>
+
+                                {% if bucket.encryption %}
+                                <span class="badge bg-success">Enabled</span>
+                                {% else %}
+                                <span class="badge bg-danger">Disabled</span>
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if bucket.public_access %}
+                                <span class="badge bg-success">Blocked</span>
+                                {% else %}
+                                <span class="badge bg-danger">Public</span>
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if bucket.versioning %}
+                                <span class="badge bg-success">Enabled</span>
+                                {% else %}
+                                <span class="badge bg-danger">Disabled</span>
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if bucket.logging %}
+                                <span class="badge bg-success">Enabled</span>
+                                {% else %}
+                                <span class="badge bg-danger">Disabled</span>
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if bucket.score >= 80 %}
+
+                                <span class="badge bg-success">
+
+                                    {{ bucket.score }}/100
+
+                                </span>
+
+                                {% elif bucket.score >= 50 %}
+
+                                <span class="badge bg-warning text-dark">
+
+                                    {{ bucket.score }}/100
+
+                                </span>
+
+                                {% else %}
+
+                                <span class="badge bg-danger">
+
+                                    {{ bucket.score }}/100
+
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if bucket.severity == "LOW" %}
+
+                                <span class="badge bg-success">
+
+                                    LOW
+
+                                </span>
+
+                                {% elif bucket.severity == "MEDIUM" %}
+
+                                <span class="badge bg-warning text-dark">
+
+                                    MEDIUM
+
+                                </span>
+
+                                {% else %}
+
+                                <span class="badge bg-danger">
+
+                                    HIGH
+
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% if bucket.recommendations %}
+
+                        <tr>
+
+                            <td colspan="7">
+
+                                <strong>Recommendations</strong>
+
+                                <ul class="mb-0">
+
+                                    {% for recommendation in bucket.recommendations %}
+
+                                    <li>{{ recommendation }}</li>
+
+                                    {% endfor %}
+
+                                </ul>
+
+                            </td>
+
+                        </tr>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+
+const ctx = document.getElementById("securityChart");
+
+new Chart(ctx, {
+
+    type: "doughnut",
+
+    data: {
+
+        labels: [
+
+            "Secure Buckets",
+
+            "Risky Buckets"
+
+        ],
+
+        datasets: [{
+
+            data: [
+
+                {{ secure_buckets|tojson }},
+
+                {{ risky_buckets|tojson }}
+
+            ],
+
+            backgroundColor: [
+
+                "#198754",
+
+                "#dc3545"
+
+            ]
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        maintainAspectRatio: true,
+
+        plugins: {
+
+            legend: {
+
+                position: "bottom"
+
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

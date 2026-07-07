@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>S3 Security</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <a href="/" class="btn btn-secondary mb-4">
+        ← Dashboard
+    </a>
+
+    <h1 class="mb-4">☁️ S3 Security</h1>
+
+    {% for bucket in buckets %}
+
+    <div class="card shadow mb-4">
+
+        <div class="card-header bg-primary text-white">
+
+            <h4>{{ bucket.name }}</h4>
+
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-bordered">
+
+                <tr>
+                    <th>Public Access</th>
+                    <td>{{ "✅ Enabled" if bucket.public_access else "❌ Disabled" }}</td>
+                </tr>
+
+                <tr>
+                    <th>Encryption</th>
+                    <td>{{ "✅ Enabled" if bucket.encryption else "❌ Disabled" }}</td>
+                </tr>
+
+                <tr>
+                    <th>Versioning</th>
+                    <td>{{ "✅ Enabled" if bucket.versioning else "❌ Disabled" }}</td>
+                </tr>
+
+                <tr>
+                    <th>Logging</th>
+                    <td>{{ "✅ Enabled" if bucket.logging else "❌ Disabled" }}</td>
+                </tr>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+
+</html>

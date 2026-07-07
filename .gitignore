@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual Environment
+venv/
+
+# AWS Credentials
+.aws/
+
+# Environment Variables
+.env
+
+# Generated Reports
+reports/
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
